@@ -1,4 +1,5 @@
-Last updated: 2026-08-17
+Last updated: 2026-12-01
+Verified against: cyoda-go v0.9.1 (workflow schema 1.5), cyoda-skills plugin v0.9.0, Developer Console v0.5.0, @cyoda/model-editor-mcp 0.4.0
 
 # Cyoda — Complete Site Content
 
@@ -48,16 +49,24 @@ brew install cyoda/cyoda-go/cyoda
 # Windows: signed binaries (zip) are published on the GitHub releases page:
 # https://github.com/Cyoda/cyoda-go/releases
 
-# If your installer did not initialise local storage:
+# Initialise SQLite-backed local storage (Homebrew does not do this for you;
+# the install script below runs it automatically):
 cyoda init
+
+# Any Unix: signed install script, installs to ~/.local/bin and runs cyoda init
+curl -fsSL https://github.com/cyoda/cyoda-go/releases/latest/download/install.sh | sh
 ```
+
+Debian/Ubuntu and Fedora/RHEL packages, the container image `ghcr.io/cyoda/cyoda`, and `go install github.com/cyoda/cyoda-go/cmd/cyoda@latest` are covered at https://docs.cyoda.net/run/install/
 
 Start the server:
 
 ```bash
 cyoda
-# HTTP API: http://localhost:8080
+# HTTP API: http://localhost:8080 (listeners bind 127.0.0.1 by default)
 # Local default auth is mock auth; no bearer token required.
+curl http://localhost:8080/api/health
+# {"status":"UP"}
 ```
 
 ### Optional: Cyoda Developer Console
@@ -76,10 +85,16 @@ Install on macOS:
 brew install --cask cyoda/cyoda/cyoda-dev-console
 ```
 
-Download a Linux AppImage for your architecture:
+Install on Linux (re-run to update):
 
-- ARM64: https://github.com/cyoda/cyoda-dev-console/releases/download/v0.3.0/cyoda-dev-console_0.3.0_aarch64.AppImage
-- x86_64: https://github.com/cyoda/cyoda-dev-console/releases/download/v0.3.0/cyoda-dev-console_0.3.0_amd64.AppImage
+```bash
+curl --proto '=https' --tlsv1.2 -fsSL https://github.com/cyoda/cyoda-dev-console/releases/latest/download/install.sh | sh
+```
+
+Or download a Linux AppImage for your architecture:
+
+- ARM64: https://github.com/cyoda/cyoda-dev-console/releases/download/v0.5.0/cyoda-dev-console_0.5.0_aarch64.AppImage
+- x86_64: https://github.com/cyoda/cyoda-dev-console/releases/download/v0.5.0/cyoda-dev-console_0.5.0_amd64.AppImage
 
 Mark the downloaded AppImage executable, then run it.
 
@@ -89,23 +104,91 @@ https://github.com/cyoda/cyoda-dev-console/blob/main/RELEASE.md#build-from-sourc
 
 Learn more: https://cyoda.dev/dev-console
 
-Import a minimal entity workflow for model `orders`, version `1`:
+Register the model `orders`, version `1`, from a sample document. An entity workflow can be imported only for a registered model, and entities can be created only once the model is locked.
+
+```bash
+curl -X POST http://localhost:8080/api/model/import/JSON/SAMPLE_DATA/orders/1 \
+  -H 'Content-Type: application/json' \
+  -d '{ "orderId": "ORD-1", "amount": 42.00, "currency": "EUR" }'
+```
+
+The entity workflow for `orders` (published at https://cyoda.dev/examples/orders-entity-workflow.json). Manual transitions are user actions; the two automatic transitions from `submitted` route each order by amount, using conditions on the entity's own data, so no application code is needed. The workflow `version` is the workflow schema version (`MAJOR.MINOR`; cyoda-go v0.9.1 accepts 1.1 to 1.5), not the model version:
 
 ```json
 {
   "workflows": [
     {
-      "version": "1",
+      "version": "1.5",
       "name": "orders-wf",
       "initialState": "draft",
       "active": true,
       "states": {
         "draft": {
           "transitions": [
-            { "name": "submit", "next": "submitted", "manual": true }
+            {
+              "name": "submit",
+              "next": "submitted",
+              "manual": true
+            },
+            {
+              "name": "cancel",
+              "next": "cancelled",
+              "manual": true
+            }
           ]
         },
-        "submitted": {}
+        "submitted": {
+          "transitions": [
+            {
+              "name": "auto_approve",
+              "next": "approved",
+              "manual": false,
+              "criterion": {
+                "type": "simple",
+                "jsonPath": "$.amount",
+                "operatorType": "LESS_OR_EQUAL",
+                "value": 1000
+              }
+            },
+            {
+              "name": "needs_review",
+              "next": "review",
+              "manual": false,
+              "criterion": {
+                "type": "simple",
+                "jsonPath": "$.amount",
+                "operatorType": "GREATER_THAN",
+                "value": 1000
+              }
+            }
+          ]
+        },
+        "review": {
+          "transitions": [
+            {
+              "name": "approve",
+              "next": "approved",
+              "manual": true
+            },
+            {
+              "name": "reject",
+              "next": "rejected",
+              "manual": true
+            }
+          ]
+        },
+        "approved": {
+          "transitions": [
+            {
+              "name": "ship",
+              "next": "shipped",
+              "manual": true
+            }
+          ]
+        },
+        "shipped": {},
+        "rejected": {},
+        "cancelled": {}
       }
     }
   ]
@@ -113,17 +196,31 @@ Import a minimal entity workflow for model `orders`, version `1`:
 ```
 
 ```bash
+# Import the orders workflow, then lock the model so entities can be created.
+curl -sO https://cyoda.dev/examples/orders-entity-workflow.json
 curl -X POST http://localhost:8080/api/model/orders/1/workflow/import \
   -H 'Content-Type: application/json' \
   -d @orders-entity-workflow.json
+curl -X PUT http://localhost:8080/api/model/orders/1/lock
 
 ENTITY_ID=$(curl -s -X POST http://localhost:8080/api/entity/JSON/orders/1 \
   -H 'Content-Type: application/json' \
   -d '{ "orderId": "ORD-1", "amount": 42.00, "currency": "EUR" }' \
   | jq -r '.[0].entityIds[0]')
 
-curl -X PUT http://localhost:8080/api/entity/JSON/$ENTITY_ID/submit
-curl http://localhost:8080/api/entity/$ENTITY_ID
+# Submit it. Orders up to 1000 are approved automatically, in the same
+# transaction; larger ones stop in review for a manual approve or reject.
+TX_ID=$(curl -s http://localhost:8080/api/entity/$ENTITY_ID | jq -r '.meta.transactionId')
+curl -X PATCH http://localhost:8080/api/entity/JSON/$ENTITY_ID/submit \
+  -H 'Content-Type: application/merge-patch+json' \
+  -H "If-Match: $TX_ID" \
+  -d '{}'
+
+curl -s http://localhost:8080/api/entity/$ENTITY_ID | jq -r '.meta.state'   # approved
+curl http://localhost:8080/api/entity/$ENTITY_ID/transitions               # ["ship"]
+curl -X PATCH http://localhost:8080/api/entity/JSON/$ENTITY_ID/cancel \
+  -H 'Content-Type: application/merge-patch+json' -H 'If-Match: *' -d '{}'
+# 400 TRANSITION_NOT_FOUND: an approved order cannot be cancelled
 ```
 
 The homepage intentionally stays compact. Use the docs for the full explanation, schema, processors, criteria, deployment options, and API reference.
@@ -138,15 +235,18 @@ Cyoda ships agent skills that help AI coding tools generate Cyoda applications u
 /plugin install cyoda@cyoda
 /reload-plugins
 ```
-Start with `/cyoda:app`. Other commands: `/cyoda:setup`, `/cyoda:auth`, `/cyoda:design`, `/cyoda:build`, `/cyoda:compute`, `/cyoda:test`, `/cyoda:debug`, `/cyoda:migrate`, `/cyoda:docs`, `/cyoda:status`.
+Then describe what you want to build; Claude Code picks the right skill. The skills (plugin v0.9.0, written for cyoda-go 0.9): `/cyoda:setup` (install and start cyoda-go locally; connection status), `/cyoda:design`, `/cyoda:build`, `/cyoda:compute` (gRPC processors and criteria), `/cyoda:test`, `/cyoda:debug`, `/cyoda:auth`, `/cyoda:deploy` (Docker Compose or Helm), `/cyoda:docs`. Run `/plugin marketplace update cyoda` to pick up new plugin releases.
 
 **Codex**: use Cyoda skills from its local agent skills directory.
 ```
-git clone https://github.com/Cyoda/cyoda-skills.git
+git clone https://github.com/Cyoda/cyoda-skills.git ~/cyoda-skills
 mkdir -p ~/.agents/skills
-cp -R cyoda-skills/cyoda/skills/* ~/.agents/skills/
+cp -R ~/cyoda-skills/cyoda/skills/* ~/.agents/skills/
+# The skills run helper scripts as ${CLAUDE_PLUGIN_ROOT}/scripts/*.sh; set it
+# in the shell you start Codex from:
+export CLAUDE_PLUGIN_ROOT=~/cyoda-skills/cyoda
 ```
-Restart Codex after installing or updating the skills. Codex should automatically use the relevant skill when the request matches its description; if not, open the cloned repo and ask Codex to read the relevant `SKILL.md` files directly.
+Restart Codex after installing or updating the skills (update with `git -C ~/cyoda-skills pull`, then copy again). Codex should automatically use the relevant skill when the request matches its description; if not, open the cloned repo and ask Codex to read the relevant `SKILL.md` files directly.
 
 **Gemini CLI**: link the skills repo as a Gemini extension.
 ```
@@ -184,7 +284,7 @@ Any language with an HTTP client can use the REST API for entities, search, and 
 https://github.com/Cyoda/cyoda-go
 
 **Where is the documentation?**
-Full documentation is at docs.cyoda.net. The install-and-first-entity guide covers installation, local startup, importing an entity workflow, creating an entity, invoking a lifecycle transition, and reading state back.
+Full documentation is at docs.cyoda.net. The install-and-first-entity guide covers installation, local startup, registering an entity model, importing its workflow, creating an entity, invoking a lifecycle transition, and reading state back.
 
 ## Links
 

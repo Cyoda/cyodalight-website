@@ -1,0 +1,154 @@
+---
+/**
+ * GrowthPathDiagram — inline SVG of the runtime growth path:
+ * in-memory → SQLite → PostgreSQL → Cassandra (commercial).
+ * Hand-built replacement for the former cyoda-growth-path.jpg; same 1408×768
+ * canvas so proportions match. Text is real text in the site font.
+ */
+const blue = '#4a7bc4';
+const blueStroke = '#1e3a64';
+const green = '#5ba86e';
+const greenStroke = '#1f5a33';
+const line = '#b9bec7';
+
+// Stage 4 cluster: node positions and the mesh edges between them.
+const clusterNodes: [number, number, 'g' | 'b'][] = [
+  [1178, 290, 'g'],
+  [1104, 347, 'g'],
+  [1178, 350, 'b'],
+  [1253, 347, 'g'],
+  [1104, 432, 'b'],
+  [1178, 422, 'b'],
+  [1253, 432, 'b'],
+];
+const clusterEdges: [number, number][] = [
+  [0, 1], [0, 2], [0, 3],
+  [1, 2], [2, 3],
+  [1, 4], [1, 5], [2, 4], [2, 5], [2, 6], [3, 5], [3, 6],
+  [4, 5], [5, 6],
+];
+const stages = [
+  { x: 215, name: 'IN-MEMORY', lines: ['behavioral clone', 'for AI iteration'] },
+  { x: 538, name: 'SQLITE', lines: ['embedded durable', 'single node'] },
+  { x: 857, name: 'POSTGRESQL', lines: ['durable clustered', 'production'] },
+  { x: 1180, name: 'CASSANDRA', lines: ['enterprise', 'distributed scale'] },
+];
+---
+
+<svg
+  class="growth-path__image"
+  viewBox="0 0 1408 768"
+  width="1408"
+  height="768"
+  role="img"
+  aria-labelledby="growth-path-svg-title growth-path-svg-desc"
+  xmlns="http://www.w3.org/2000/svg"
+>
+  <title id="growth-path-svg-title">Cyoda growth path</title>
+  <desc id="growth-path-svg-desc">
+    Four runtime modes with one model and one API: in-memory, a behavioral
+    clone for AI iteration; SQLite, embedded durable single node; PostgreSQL,
+    durable clustered production; Cassandra (commercial), enterprise distributed scale.
+  </desc>
+
+  <defs>
+    <!-- Open-hexagon "C" mark, drawn for a node of radius 40. -->
+    <path id="gp-hex-c" d="M13 -15 L0 -22.5 L-19.5 -11.25 L-19.5 11.25 L0 22.5 L13 15"
+      fill="none" stroke="#fff" stroke-width="4" stroke-linejoin="round" stroke-linecap="round" />
+    <g id="gp-node-blue">
+      <circle r="40" fill={blue} stroke={blueStroke} stroke-width="3.5" />
+      <use href="#gp-hex-c" />
+    </g>
+    <g id="gp-node-green">
+      <circle r="40" fill={green} stroke={greenStroke} stroke-width="3.5" />
+      <use href="#gp-hex-c" />
+    </g>
+    <!-- Database cylinder, centred on 0,0. -->
+    <g id="gp-db-blue">
+      <path d="M-24 -22 V22 A24 8 0 0 0 24 22 V-22" fill={blue} stroke={blueStroke} stroke-width="3" />
+      <path d="M-24 -7 A24 8 0 0 0 24 -7 M-24 8 A24 8 0 0 0 24 8" fill="none" stroke={blueStroke} stroke-width="3" />
+      <ellipse cy="-22" rx="24" ry="8" fill="#6d97d6" stroke={blueStroke} stroke-width="3" />
+    </g>
+    <g id="gp-db-green">
+      <path d="M-24 -22 V22 A24 8 0 0 0 24 22 V-22" fill={green} stroke={greenStroke} stroke-width="3" />
+      <path d="M-24 -7 A24 8 0 0 0 24 -7 M-24 8 A24 8 0 0 0 24 8" fill="none" stroke={greenStroke} stroke-width="3" />
+      <ellipse cy="-22" rx="24" ry="8" fill="#7cc08d" stroke={greenStroke} stroke-width="3" />
+    </g>
+    <marker id="gp-arrow" viewBox="0 0 12 20" refX="11" refY="10" markerWidth="12" markerHeight="20"
+      markerUnits="userSpaceOnUse" orient="auto">
+      <path d="M1 1 L11 10 L1 19" fill="none" stroke={line} stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" />
+    </marker>
+    <marker id="gp-arrow-green" viewBox="0 0 12 20" refX="11" refY="10" markerWidth="12" markerHeight="20"
+      markerUnits="userSpaceOnUse" orient="auto">
+      <path d="M1 1 L11 10 L1 19" fill="none" stroke={green} stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" />
+    </marker>
+  </defs>
+
+  <rect width="1408" height="768" fill="#fff" />
+
+  <!-- Heading -->
+  <g font-family="var(--font-body)" text-anchor="middle" fill="#0f172a">
+    <text x="704" y="137" font-size="60" font-weight="600" letter-spacing="-1">Cyoda growth path</text>
+    <text x="704" y="194" font-size="30">Start local. Iterate with AI. Scale without re-engineering.</text>
+  </g>
+
+  <!-- Arrows between stages -->
+  <line x1="278" y1="437" x2="470" y2="437" stroke={line} stroke-width="2.5" marker-end="url(#gp-arrow)" />
+  <line x1="601" y1="437" x2="751" y2="437" stroke={line} stroke-width="2.5" marker-end="url(#gp-arrow)" />
+  <line x1="958" y1="437" x2="1048" y2="437" stroke={green} stroke-width="2.5" marker-end="url(#gp-arrow-green)" />
+
+  <!-- 1. In-memory: node with a lightning badge, plus "fast + resettable" glyphs -->
+  <use href="#gp-node-blue" transform="translate(215 433) scale(1.08)" />
+  <path d="M250 438 L232 466 L245 466 L238 488 L259 457 L246 457 L252 438 Z"
+    fill={green} stroke={greenStroke} stroke-width="2.5" stroke-linejoin="round" />
+  <path d="M187 497 L174 519 L184 519 L179 535 L194 512 L184 512 L189 497 Z"
+    fill="#c9ccd1" stroke="#a3a7ae" stroke-width="1.5" stroke-linejoin="round" />
+  <text x="211" y="523" font-family="var(--font-body)" font-size="20" fill="#9aa0a8" text-anchor="middle">+</text>
+  <g fill="none" stroke="#6d97d6" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M228 509 A13 13 0 0 1 253 512" />
+    <path d="M253 503 V512 H244" />
+    <path d="M254 524 A13 13 0 0 1 229 521" />
+    <path d="M229 530 V521 H238" />
+  </g>
+
+  <!-- 2. SQLite: node with a database-file badge -->
+  <use href="#gp-node-blue" transform="translate(538 433) scale(1.08)" />
+  <g transform="translate(570 465)">
+    <path d="M-15 -18 H6 L15 -9 V18 H-15 Z" fill={green} stroke={greenStroke} stroke-width="2.5" stroke-linejoin="round" />
+    <path d="M6 -18 V-9 H15" fill="none" stroke={greenStroke} stroke-width="2.5" stroke-linejoin="round" />
+    <path d="M-7 2 H7 M-7 9 H4" stroke={greenStroke} stroke-width="2.5" stroke-linecap="round" />
+  </g>
+
+  <!-- 3. PostgreSQL: three nodes sharing one database -->
+  <path d="M806 440 V462 H907 V440 M856 405 V480" fill="none" stroke={line} stroke-width="2.5" stroke-linejoin="round" />
+  <use href="#gp-node-blue" transform="translate(806 412) scale(0.69)" />
+  <use href="#gp-node-blue" transform="translate(856 377) scale(0.69)" />
+  <use href="#gp-node-blue" transform="translate(907 412) scale(0.69)" />
+  <use href="#gp-db-blue" transform="translate(856 511) scale(0.9)" />
+
+  <!-- 4. Cassandra: meshed cluster over replicated storage -->
+  <g stroke={line} stroke-width="2.5" fill="none">
+    {clusterEdges.map(([a, b]) => (
+      <line x1={clusterNodes[a][0]} y1={clusterNodes[a][1]} x2={clusterNodes[b][0]} y2={clusterNodes[b][1]} />
+    ))}
+    <path d="M1104 460 V510 H1253 V460 M1178 450 V488" stroke-linejoin="round" />
+  </g>
+  {clusterNodes.map(([x, y, c]) => (
+    <use href={c === 'g' ? '#gp-node-green' : '#gp-node-blue'} transform={`translate(${x} ${y}) scale(0.69)`} />
+  ))}
+  <use href="#gp-db-blue" transform="translate(1210 511) scale(0.85)" />
+  <use href="#gp-db-green" transform="translate(1146 511) scale(0.85)" />
+  <use href="#gp-db-green" transform="translate(1178 515) scale(0.92)" />
+
+  <!-- Stage labels -->
+  <g font-family="var(--font-body)" text-anchor="middle" fill="#0f172a">
+    {stages.map((s) => (
+      <g>
+        <text x={s.x} y="593" font-size="25" font-weight="700" letter-spacing="0.5">{s.name}</text>
+        <text x={s.x} y="632" font-size="22" fill="#1e293b">{s.lines[0]}</text>
+        <text x={s.x} y="663" font-size="22" fill="#1e293b">{s.lines[1]}</text>
+      </g>
+    ))}
+    <text x="704" y="743" font-size="22" fill="#1e293b">One model, one API surface, one growth path</text>
+  </g>
+</svg>

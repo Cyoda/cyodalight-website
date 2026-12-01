@@ -4,11 +4,11 @@ import Badge from '../components/Badge.astro';
 import CodeBlock from '../components/CodeBlock.astro';
 import DeveloperConsoleMedia from '../components/DeveloperConsoleMedia.astro';
 import { site } from '../data/site';
-import { developerConsoleRelease } from '../data/developerConsole';
+import { developerConsoleRelease, modelEditorMcp } from '../data/developerConsole';
 
 const title = 'Cyoda Developer Console | Local Workflow Editing';
 const description =
-  'Inspect and correct generated Cyoda workflow JSON locally with Cyoda Developer Console v0.3.0.';
+  `Inspect and correct generated Cyoda workflow JSON locally with Cyoda Developer Console ${developerConsoleRelease.version}.`;
 const ogDescription =
   'Inspect and correct generated Cyoda workflow JSON locally, without a running Cyoda environment.';
 const ogImage = `${site.url}${site.ogImage}`;
@@ -17,7 +17,7 @@ const modelEditorMcpConfig = `{
   "mcpServers": {
     "model-editor": {
       "command": "npx",
-      "args": ["-y", "@cyoda/model-editor-mcp@0.2.1", "--project", "."]
+      "args": ["-y", "${modelEditorMcp.package}@${modelEditorMcp.version}", "--project", "."]
     }
   }
 }`;
@@ -44,7 +44,7 @@ const softwareAppSchema = {
   title={title}
   description={description}
   canonicalUrl={developerConsoleRelease.canonicalUrl}
-  ogTitle="Cyoda Developer Console v0.3.0"
+  ogTitle={`Cyoda Developer Console ${developerConsoleRelease.version}`}
   ogDescription={ogDescription}
   ogImage={ogImage}
   ogImageWidth={site.ogImageWidth}
@@ -57,13 +57,13 @@ const softwareAppSchema = {
     aria-labelledby="dev-console-heading"
     data-analytics-event="dev_console_page_view"
     data-analytics-source="dev_console_page"
-    data-analytics-version="0.3.0"
+    data-analytics-version={developerConsoleRelease.versionNumber}
     data-analytics-platform="macos_linux"
   >
     <div class="container">
       <div class="dev-console-page-hero__inner">
         <div class="dev-console-page-hero__copy">
-          <Badge label="Cyoda Developer Console · v0.3.0" variant="accent" />
+          <Badge label={`Cyoda Developer Console · ${developerConsoleRelease.version}`} variant="accent" />
 
           <h1 class="hero__headline" id="dev-console-heading">
             Inspect and refine Cyoda workflows visually.
@@ -85,10 +85,10 @@ const softwareAppSchema = {
             <a
               href={developerConsoleRelease.releasesUrl}
               class="btn btn--text"
-              aria-label="View Cyoda Developer Console v0.3.0 downloads"
+              aria-label={`View Cyoda Developer Console ${developerConsoleRelease.version} downloads`}
               data-analytics-event="dev_console_downloads_click"
               data-analytics-source="dev_console_page"
-              data-analytics-version="0.3.0"
+              data-analytics-version={developerConsoleRelease.versionNumber}
               data-analytics-platform="macos_linux"
               data-analytics-asset="release"
             >
@@ -103,7 +103,7 @@ const softwareAppSchema = {
             rel="noopener noreferrer"
             data-analytics-event="dev_console_github_release_click"
             data-analytics-source="dev_console_page"
-            data-analytics-version="0.3.0"
+            data-analytics-version={developerConsoleRelease.versionNumber}
             data-analytics-platform="macos_linux"
             data-analytics-asset="github_release"
           >
@@ -210,7 +210,7 @@ const softwareAppSchema = {
               label="cyoda-dev-console.sh"
               analyticsEvent="dev_console_brew_copy"
               analyticsSource="dev_console_page"
-              analyticsVersion="0.3.0"
+              analyticsVersion={developerConsoleRelease.versionNumber}
               analyticsPlatform="macos"
               analyticsAsset="brew"
             />
@@ -223,14 +223,14 @@ const softwareAppSchema = {
             <a
               href={developerConsoleRelease.appleSiliconDmgUrl}
               class="quickstart__link"
-              aria-label="Download Cyoda Developer Console v0.3.0 DMG for Apple Silicon"
+              aria-label={`Download Cyoda Developer Console ${developerConsoleRelease.version} DMG for Apple Silicon`}
             >
               &rarr; Apple Silicon DMG
             </a>
             <a
               href={developerConsoleRelease.intelDmgUrl}
               class="quickstart__link"
-              aria-label="Download Cyoda Developer Console v0.3.0 DMG for Intel Macs"
+              aria-label={`Download Cyoda Developer Console ${developerConsoleRelease.version} DMG for Intel Macs`}
             >
               &rarr; Intel Mac DMG
             </a>
@@ -238,22 +238,33 @@ const softwareAppSchema = {
 
           <article class="dev-console-install__step">
             <p class="dev-console-install__label">Linux</p>
-            <h3>Download an AppImage</h3>
+            <h3>Install with the script</h3>
+            <CodeBlock
+              code={developerConsoleRelease.linuxInstallCommand}
+              language="bash"
+              label="install.sh"
+              analyticsEvent="dev_console_linux_install_copy"
+              analyticsSource="dev_console_page"
+              analyticsVersion={developerConsoleRelease.versionNumber}
+              analyticsPlatform="linux"
+              analyticsAsset="install_script"
+            />
             <p class="dev-console-install__note">
-              Choose the package for your CPU architecture, then mark it
-              executable and run it.
+              Re-run it to update. Prefer a direct download? Choose the
+              AppImage for your CPU architecture, then mark it executable and
+              run it:
             </p>
             <a
               href={developerConsoleRelease.linuxArm64AppImageUrl}
               class="quickstart__link"
-              aria-label="Download Cyoda Developer Console v0.3.0 AppImage for Linux ARM64"
+              aria-label={`Download Cyoda Developer Console ${developerConsoleRelease.version} AppImage for Linux ARM64`}
             >
               &rarr; Linux ARM64 AppImage
             </a>
             <a
               href={developerConsoleRelease.linuxX64AppImageUrl}
               class="quickstart__link"
-              aria-label="Download Cyoda Developer Console v0.3.0 AppImage for Linux x86_64"
+              aria-label={`Download Cyoda Developer Console ${developerConsoleRelease.version} AppImage for Linux x86_64`}
             >
               &rarr; Linux x86_64 AppImage
             </a>
@@ -274,7 +285,7 @@ const softwareAppSchema = {
               aria-label="Read Windows source-build instructions for Cyoda Developer Console"
               data-analytics-event="dev_console_windows_build_click"
               data-analytics-source="dev_console_page"
-              data-analytics-version="0.3.0"
+              data-analytics-version={developerConsoleRelease.versionNumber}
               data-analytics-platform="windows"
               data-analytics-asset="source_build"
             >
@@ -307,23 +318,23 @@ const softwareAppSchema = {
             rel="noopener noreferrer"
             data-analytics-event="dev_console_repo_click"
             data-analytics-source="dev_console_page"
-            data-analytics-version="0.3.0"
+            data-analytics-version={developerConsoleRelease.versionNumber}
             data-analytics-platform="macos_linux"
           >
             View repository &rarr;
           </a>
           <a
-            href={developerConsoleRelease.releasesUrl}
+            href={developerConsoleRelease.releaseUrl}
             class="btn btn--text"
             target="_blank"
             rel="noopener noreferrer"
             data-analytics-event="dev_console_github_release_click"
             data-analytics-source="dev_console_page"
-            data-analytics-version="0.3.0"
+            data-analytics-version={developerConsoleRelease.versionNumber}
             data-analytics-platform="macos_linux"
             data-analytics-asset="github_release"
           >
-            View v0.3.0 release
+            View {developerConsoleRelease.version} release
           </a>
           <a
             href={developerConsoleRelease.issuesUrl}

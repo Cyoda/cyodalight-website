@@ -7,12 +7,19 @@ const devConsolePath = join(root, 'dist', 'dev-console', 'index.html');
 const llmsPath = join(root, 'public', 'llms.txt');
 const llmsFullPath = join(root, 'public', 'llms-full.txt');
 
+const upstream = JSON.parse(readFileSync(join(root, 'src', 'data', 'upstream.json'), 'utf8'));
+const dcVersion = upstream.devConsole.version;
+const mcpVersion = upstream.modelEditorMcp.version;
+const download = (file) =>
+  `https://github.com/cyoda/cyoda-dev-console/releases/download/v${dcVersion}/${file}`;
+
 const exact = {
   consoleCommand: 'brew install --cask cyoda/cyoda/cyoda-dev-console',
-  linuxArm64AppImageUrl:
-    'https://github.com/cyoda/cyoda-dev-console/releases/download/v0.3.0/cyoda-dev-console_0.3.0_aarch64.AppImage',
-  linuxX64AppImageUrl:
-    'https://github.com/cyoda/cyoda-dev-console/releases/download/v0.3.0/cyoda-dev-console_0.3.0_amd64.AppImage',
+  linuxInstallScript:
+    'https://github.com/cyoda/cyoda-dev-console/releases/latest/download/install.sh',
+  linuxArm64AppImageUrl: download(`cyoda-dev-console_${dcVersion}_aarch64.AppImage`),
+  linuxX64AppImageUrl: download(`cyoda-dev-console_${dcVersion}_amd64.AppImage`),
+  mcpPackage: `@cyoda/model-editor-mcp@${mcpVersion}`,
   repoUrl: 'https://github.com/cyoda/cyoda-dev-console',
   releasesUrl: 'https://github.com/cyoda/cyoda-dev-console/releases',
   issuesUrl: 'https://github.com/cyoda/cyoda-dev-console/issues',
@@ -67,7 +74,7 @@ assertIncludes(homepage, 'Two ways to use Cyoda', 'homepage');
 assertIncludes(homepage, '/dev-console', 'homepage');
 assertIncludes(homepage, exact.releasesUrl, 'homepage');
 assertIncludes(homepage, 'local workflow files without a running Cyoda environment', 'homepage');
-assertIncludes(homepage, 'v0.3.0', 'homepage');
+assertIncludes(homepage, `v${dcVersion}`, 'homepage');
 assertIncludes(homepage, 'Latest', 'homepage');
 
 assertIncludes(devConsole, 'Cyoda Developer Console | Local Workflow Editing', 'dev-console title');
@@ -83,6 +90,10 @@ assertOccurrences(devConsole, exact.linuxX64AppImageUrl, 1, 'dev-console');
 assertIncludes(devConsole, exact.repoUrl, 'dev-console');
 assertIncludes(devConsole, exact.releasesUrl, 'dev-console');
 assertIncludes(devConsole, exact.issuesUrl, 'dev-console');
+assertIncludes(devConsole, exact.linuxInstallScript, 'dev-console');
+assertIncludes(devConsole, exact.mcpPackage, 'dev-console');
+assertIncludes(llms, `v${dcVersion}`, 'llms.txt');
+assertIncludes(llmsFull, exact.linuxInstallScript, 'llms-full.txt');
 assertIncludes(devConsole, 'dev-console-workflow-poster.webp', 'dev-console media');
 
 assertNotIncludes(devConsole, 'Install and start the Cyoda runtime first', 'dev-console');

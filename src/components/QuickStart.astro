@@ -22,10 +22,13 @@ import { firstEntityCommands } from '../data/install';
 
         <p class="quickstart__framing">
           The shortest useful path: install the binary, start the local server,
-          import the lifecycle workflow for an entity model, create an entity
-          instance, move it through a valid transition, and read the state back.
+          register an entity model, import its lifecycle workflow, lock the
+          model, create an entity instance, move it through a valid transition,
+          and read the state back.
           The graph shows the orders entity workflow used in the commands below:
-          the draft and submitted states and the manual submit transition.
+          manual transitions (dashed) for user actions, and automatic ones that
+          route each submitted order by amount, straight to approved or to a
+          manual review.
         </p>
 
         <a

@@ -2,7 +2,7 @@
   "importMode": "REPLACE",
   "workflows": [
     {
-      "version": "1",
+      "version": "1.5",
       "name": "TreasuryRepoLifecycle",
       "initialState": "INITIATED",
       "active": true,
@@ -18,9 +18,17 @@
               "name": "stp",
               "next": "SETTLEMENT",
               "manual": false,
-              "disabled": false
+              "disabled": false,
+              "criterion": {
+                "type": "group",
+                "operator": "AND",
+                "conditions": [
+                  { "type": "simple", "jsonPath": "$.collateralEligible", "operatorType": "EQUALS", "value": true },
+                  { "type": "simple", "jsonPath": "$.notional", "operatorType": "LESS_OR_EQUAL", "value": 50000000 }
+                ]
+              }
             },
-            { "name": "escalate", "next": "REVIEW", "manual": true, "disabled": false }
+            { "name": "escalate", "next": "REVIEW", "manual": false, "disabled": false }
           ]
         },
         "REVIEW": {
@@ -34,9 +42,16 @@
               "name": "settle",
               "next": "SETTLED",
               "manual": false,
-              "disabled": false
+              "disabled": false,
+              "criterion": { "type": "simple", "jsonPath": "$.settlementStatus", "operatorType": "EQUALS", "value": "CONFIRMED" }
             },
-            { "name": "failed", "next": "EXCEPTION", "manual": false, "disabled": false }
+            {
+              "name": "failed",
+              "next": "EXCEPTION",
+              "manual": false,
+              "disabled": false,
+              "criterion": { "type": "simple", "jsonPath": "$.settlementStatus", "operatorType": "EQUALS", "value": "FAILED" }
+            }
           ]
         },
         "EXCEPTION": {
@@ -44,7 +59,9 @@
             { "name": "repair", "next": "VALIDATING", "manual": true, "disabled": false }
           ]
         },
-        "SETTLED": { "transitions": [] }
+        "SETTLED": {
+          "transitions": []
+        }
       }
     }
   ]

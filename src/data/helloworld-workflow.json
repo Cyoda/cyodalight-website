@@ -2,7 +2,7 @@
   "importMode": "REPLACE",
   "workflows": [
     {
-      "version": "1",
+      "version": "1.5",
       "name": "HelloWorldWorkflow",
       "initialState": "START",
       "active": true,

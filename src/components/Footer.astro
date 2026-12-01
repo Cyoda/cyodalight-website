@@ -5,6 +5,7 @@
  */
 import { site } from '../data/site';
 import { developerConsoleRelease } from '../data/developerConsole';
+import upstream from '../data/upstream.json';
 
 const base = import.meta.env.BASE_URL;
 ---
@@ -20,7 +21,9 @@ const base = import.meta.env.BASE_URL;
       <!-- Tagline -->
       <p class="footer__tagline">
         Open source under the Apache 2.0 License.<br />
-        Built by <a href={site.cyoda} target="_blank" rel="noopener noreferrer">Cyoda</a>.
+        Built by <a href={site.cyoda} target="_blank" rel="noopener noreferrer">Cyoda</a>.<br />
+        Content verified against
+        <a href={`${site.githubReleases}/tag/v${upstream.cyodaGo.version}`} target="_blank" rel="noopener noreferrer">cyoda-go v{upstream.cyodaGo.version}</a>.
       </p>
 
       <!-- Links -->
