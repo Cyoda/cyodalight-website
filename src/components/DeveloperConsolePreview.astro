@@ -10,14 +10,14 @@ import { developerConsoleRelease } from '../data/developerConsole';
   aria-labelledby="developer-console-preview-heading"
   data-analytics-event="dev_console_home_section_view"
   data-analytics-source="homepage"
-  data-analytics-version="0.3.0"
+  data-analytics-version={developerConsoleRelease.versionNumber}
   data-analytics-platform="macos_linux"
 >
   <div class="container">
     <div class="dev-console-preview__inner">
       <div class="dev-console-preview__copy">
         <div class="dev-console-preview__badge">
-          <Badge label="Developer Console · v0.3.0" variant="accent" />
+          <Badge label={`Developer Console · ${developerConsoleRelease.version}`} variant="accent" />
         </div>
 
         <h2 class="section-heading" id="developer-console-preview-heading">
@@ -40,7 +40,7 @@ import { developerConsoleRelease } from '../data/developerConsole';
             class="btn btn--primary"
             data-analytics-event="dev_console_home_view_page_click"
             data-analytics-source="homepage"
-            data-analytics-version="0.3.0"
+            data-analytics-version={developerConsoleRelease.versionNumber}
             data-analytics-platform="macos_linux"
           >
             View Developer Console &rarr;
@@ -48,10 +48,10 @@ import { developerConsoleRelease } from '../data/developerConsole';
           <a
             href={developerConsoleRelease.releasesUrl}
             class="btn btn--text"
-            aria-label="View Cyoda Developer Console v0.3.0 downloads"
+            aria-label={`View Cyoda Developer Console ${developerConsoleRelease.version} downloads`}
             data-analytics-event="dev_console_home_downloads_click"
             data-analytics-source="homepage"
-            data-analytics-version="0.3.0"
+            data-analytics-version={developerConsoleRelease.versionNumber}
             data-analytics-platform="macos_linux"
             data-analytics-asset="release"
             >

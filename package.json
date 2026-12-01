@@ -10,13 +10,14 @@
     "build": "astro build",
     "preview": "astro preview",
     "verify:dev-console": "node scripts/verify-dev-console.mjs",
-    "astro": "astro"
+    "astro": "astro",
+    "check:upstream": "node scripts/check-upstream.mjs"
   },
   "dependencies": {
     "@astrojs/react": "^5.0.4",
     "@astrojs/sitemap": "^3.7.2",
-    "@cyoda/workflow-core": "^0.6.0",
-    "@cyoda/workflow-viewer": "^0.4.1",
+    "@cyoda/workflow-core": "^0.8.0",
+    "@cyoda/workflow-viewer": "^0.5.0",
     "@fontsource/inter": "^5.2.8",
     "@fontsource/jetbrains-mono": "^5.2.8",
     "astro": "^6.1.5",

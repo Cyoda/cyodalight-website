@@ -1237,7 +1237,10 @@ samp {
 }
 
 .dev-console-media__workflow {
-  height: 300px;
+  /* Portrait canvas for the vertical treasury layout (584 x 672 + padding). */
+  aspect-ratio: 5 / 6;
+  max-height: 560px;
+  width: 100%;
   overflow: hidden;
   background:
     radial-gradient(circle at 1px 1px, rgba(148, 163, 184, 0.2) 1px, transparent 0),

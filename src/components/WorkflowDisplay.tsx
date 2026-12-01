@@ -2,6 +2,10 @@ import { useMemo } from 'react';
 import { parseImportPayload } from '@cyoda/workflow-core';
 import { WorkflowViewer } from '@cyoda/workflow-viewer';
 import type { LayoutResult } from '@cyoda/workflow-viewer';
+import upstream from '../data/upstream.json';
+
+// cyoda-go release line the site targets, e.g. "v0.9" for 0.9.1.
+const dialectVersion = `v${upstream.cyodaGo.version.split('.').slice(0, 2).join('.')}`;
 
 interface WorkflowDisplayProps {
   workflowJson: string;
@@ -16,18 +20,17 @@ export default function WorkflowDisplay({ workflowJson, className, compact = fal
     if (!compact || !parsed.document) return undefined;
 
     const positions = new Map<string, { id: string; x: number; y: number; width: number; height: number }>();
+    // Vertical layout: the straight-through path (INITIATED → VALIDATING →
+    // SETTLEMENT → SETTLED) is a single column, with the manual-review loop on
+    // the right and the exception/repair loop mirrored on the left, so no
+    // transition crosses another.
     const coordinates: Record<string, [number, number]> = {
-      INITIATED: [0, 0],
-      VALIDATING: [232, 0],
-      REVIEW: [464, 0],
-      SETTLEMENT: [696, 0],
-      EXCEPTION: [348, 192],
-      // SETTLED sits right of straight-below SETTLEMENT: with 4 transitions meeting at
-      // SETTLEMENT's bottom edge (stp/approve in, settle/failed out), the router's
-      // handle-splitting sends "settle" out via a dog-leg that swings further right
-      // than the canvas's own padding covers, clipping the line at the card edge.
-      // The offset gives that dog-leg room without changing any node's rendered size.
-      SETTLED: [800, 192],
+      INITIATED: [220, 0],
+      VALIDATING: [220, 150],
+      REVIEW: [440, 300],
+      EXCEPTION: [0, 300],
+      SETTLEMENT: [220, 450],
+      SETTLED: [220, 600],
     };
 
     for (const [id, pointer] of Object.entries(parsed.document.meta.ids.states)) {
@@ -35,7 +38,7 @@ export default function WorkflowDisplay({ workflowJson, className, compact = fal
       positions.set(id, { id, x, y, width: 144, height: 72 });
     }
 
-    return { positions, width: 944, height: 264 };
+    return { positions, width: 584, height: 672 };
   }, [compact, parsed.document]);
 
   if (!parsed.document) {
@@ -56,7 +59,7 @@ export default function WorkflowDisplay({ workflowJson, className, compact = fal
       layoutMode="embedded"
       interaction="none"
       className={className}
-      dialectVersion="v0.8"
+      dialectVersion={dialectVersion}
       {...(layout ? { layout } : {})}
     />
   );

@@ -6,6 +6,7 @@
 > REST API for entities, search, and workflow operations; gRPC for external compute processors.
 > Java and Python client example/template projects available.
 > Apache 2.0 License. No sign-up required.
+> Content verified against cyoda-go v0.9.1 (workflow schema 1.5).
 
 ## Documentation
 
@@ -18,7 +19,7 @@
 ## Project
 
 - [GitHub Repository](https://github.com/Cyoda/cyoda-go): Source code, issues, releases
-- [Developer Console](https://cyoda.dev/dev-console): v0.3.0 desktop application for inspecting and correcting generated Cyoda workflow JSON locally, without a running Cyoda environment. Available on macOS and Linux; Windows can be built from source.
+- [Developer Console](https://cyoda.dev/dev-console): v0.5.0 desktop application for inspecting and correcting generated Cyoda workflow JSON locally, without a running Cyoda environment. Available on macOS and Linux; Windows can be built from source.
 - [Enterprise Cyoda](https://cyoda.com): Enterprise Cyoda
 
 ## Optional

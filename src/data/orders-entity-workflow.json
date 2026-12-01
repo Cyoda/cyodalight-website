@@ -2,19 +2,47 @@
   "importMode": "REPLACE",
   "workflows": [
     {
-      "version": "1",
+      "version": "1.5",
       "name": "orders-wf",
       "initialState": "draft",
       "active": true,
       "states": {
         "draft": {
           "transitions": [
-            { "name": "submit", "next": "submitted", "manual": true }
+            { "name": "submit", "next": "submitted", "manual": true },
+            { "name": "cancel", "next": "cancelled", "manual": true }
           ]
         },
         "submitted": {
-          "transitions": []
-        }
+          "transitions": [
+            {
+              "name": "auto_approve",
+              "next": "approved",
+              "manual": false,
+              "criterion": { "type": "simple", "jsonPath": "$.amount", "operatorType": "LESS_OR_EQUAL", "value": 1000 }
+            },
+            {
+              "name": "needs_review",
+              "next": "review",
+              "manual": false,
+              "criterion": { "type": "simple", "jsonPath": "$.amount", "operatorType": "GREATER_THAN", "value": 1000 }
+            }
+          ]
+        },
+        "review": {
+          "transitions": [
+            { "name": "approve", "next": "approved", "manual": true },
+            { "name": "reject", "next": "rejected", "manual": true }
+          ]
+        },
+        "approved": {
+          "transitions": [
+            { "name": "ship", "next": "shipped", "manual": true }
+          ]
+        },
+        "shipped": {},
+        "rejected": {},
+        "cancelled": {}
       }
     }
   ]
